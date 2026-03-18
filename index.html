@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>xkin-jinja test</title>
+  <style>
+    body {
+      font-family: system-ui;
+      max-width: 720px;
+      margin: 2rem auto;
+    }
+
+    textarea {
+      width: 100%;
+      font-family: monospace;
+      font-size: 13px;
+    }
+
+    pre {
+      background: #1e1e1e;
+      color: #ccc;
+      padding: 1rem;
+      border-radius: 6px;
+      white-space: pre-wrap;
+    }
+
+    button {
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+      margin: 0.5rem 0;
+    }
+
+    label {
+      font-weight: 600;
+      display: block;
+      margin-top: 1rem;
+    }
+
+    .error {
+      color: #f44;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>xkin-jinja WASM test</h1>
+
+  <label for="template">Template</label>
+  <textarea id="template" rows="6">Hello {{ name }}!
+
+{% for item in items %}
+- {{ item }}
+{% endfor %}
+
+{% include "footer.html" %}</textarea>
+
+  <label for="data">Data (JSON)</label>
+  <textarea id="data" rows="4">{
+  "name": "World",
+  "items": ["one", "two", "three"]
+}</textarea>
+
+  <label for="files">Virtual Files (JSON) — for {% include %}</label>
+  <textarea id="files" rows="3">{
+  "footer.html": "<hr>\n<small>Footer — {{ name }}</small>"
+}</textarea>
+
+  <button id="run">Render</button>
+
+  <label>Output</label>
+  <pre id="output">Click "Render" to see the result.</pre>
+
+  <script type="module">
+    import init, { render } from "./pkg/xkin_jinja.js";
+
+    await init();
+
+    document.getElementById("run").addEventListener("click", () => {
+      const template = document.getElementById("template").value;
+      const data = document.getElementById("data").value;
+      const files = document.getElementById("files").value;
+      const output = document.getElementById("output");
+
+      try {
+        const result = render(template, data, files || undefined);
+        output.textContent = result;
+        output.className = "";
+      } catch (e) {
+        output.textContent = e.message;
+        output.className = "error";
+      }
+    });
+  </script>
+</body>
+
+</html>

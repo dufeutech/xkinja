@@ -1,0 +1,13 @@
+# Rust
+/target
+Cargo.lock
+
+# wasm-pack
+/pkg
+
+# Node
+node_modules
+
+# OS
+.DS_Store
+Thumbs.db
